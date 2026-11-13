@@ -531,6 +531,10 @@ in `package.json` and refreshes `package-lock.json`. By default it does not rais
 the version ranges in `package.json`. Review both files and use `npm ci` to verify
 that the resulting lockfile can be installed reproducibly.
 
+If npm 12 reports `EALLOWREMOTE` while resolving Tailwind's optional
+`@tailwindcss/oxide-wasm32-wasi` tarball, use npm 11 for the update and verify the
+result with `npm ci`. See the [npm issue](https://github.com/npm/cli/issues/9800).
+
 Keep TypeScript on `~6.0.3` while using the current typescript-eslint setup. Its
 documented TypeScript support range is currently `>=4.8.4 <6.1.0`. Before raising
 TypeScript to a new minor or major version, check the
@@ -555,10 +559,10 @@ For `0.x` dependencies, a minor-version change can be incompatible. Also check
 new dependencies' minimum Rust versions against the toolchain used locally and
 in CI.
 
-The manifest's explicit version floors track the versions already adopted in the
-lockfile; Cargo's default caret requirements still allow compatible updates.
-`aes-gcm` uses a stable `0.11.1` requirement instead of the former release-candidate
-requirement.
+The Tauri core, build crate, CLI, and paired plugins use `~` requirements to
+allow patch updates within their current minor releases. To upgrade a Tauri
+minor release, update the related requirements and review both lockfiles in
+the same change.
 
 The update checker uses `reqwest 0.13.5` with `json` and `rustls-no-provider`.
 `rustls` explicitly enables `ring`, and the update client installs a provider
@@ -586,8 +590,8 @@ Internet access. Proxy-based access needs a separate manual desktop check.
 
 ### Larger upgrades and desktop validation
 
-The SSH transport uses `russh 0.64.1`, retaining compatible `russh-config 0.58`
-and `russh-sftp 3.0.1`. Run its focused regression tests with:
+The SFTP client uses `russh 0.65`, `russh-config 0.58`, and `russh-sftp 3.0.1`.
+Run its focused regression tests with:
 
 ```sh
 cargo test --manifest-path src-tauri/Cargo.toml --locked transfer::protocol_tests
@@ -631,7 +635,24 @@ If the project does not start cleanly, check these first:
 5. **You restarted the terminal after installing Node.js, Rust, or build tools**
 6. **You ran `npm ci` in the repository root**
 
-Platform-specific checks:
+### Tauri reports mismatched package versions
+
+Tauri compares the installed npm packages with the Rust crates resolved in
+`src-tauri/Cargo.lock`. Each pair must have matching major and minor versions.
+After pulling changes to `package-lock.json`, an existing `node_modules` can still
+contain older packages. Reinstall from the committed lockfile and retry the build
+from the repository root.
+
+```sh
+npm ci
+npm run tauri -- build
+```
+
+If the error persists after a successful `npm ci`, compare the versions in both
+lockfiles. When updating Tauri, update the affected Rust and npm packages together
+so their major and minor versions match.
+
+### Platform-specific checks
 
 - **Windows:** verify Visual C++ Build Tools and WebView2 Runtime are installed
 - **macOS:** verify `xcode-select -p` succeeds

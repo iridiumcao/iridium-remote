@@ -138,8 +138,9 @@ impl server::Handler for TestSshServer {
     async fn auth_publickey(
         &mut self,
         user: &str,
-        public_key: &PublicKey,
+        verified_key: server::VerifiedPublicKey<'_>,
     ) -> Result<Auth, Self::Error> {
+        let public_key = verified_key.public_key;
         Ok(if user == "test-user" && public_key == &self.accepted_key {
             Auth::Accept
         } else {
