@@ -31,7 +31,7 @@ regex = "1.13"
 reqwest = { version = "0.13.5", default-features = false, features = ["json", "rustls-no-provider"] }
 rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12"] }
 russh = { version = "0.65.4", default-features = false, features = ["flate2", "ring", "rsa"] }
-russh-config = "0.58.0"
+russh-config = "0.65.3"
 russh-sftp = "3.0.1"
 rusqlite = { version = "0.41.0", features = ["bundled"] }
 semver = "1.0"
