@@ -182,8 +182,10 @@ For dependency updates, follow the [dependency update workflow](doc/development-
 
 ## Releases
 
+In `v0.1.8`, SFTP transfers tolerate longer stalls, failed downloads preserve existing destination files, and the Logs workspace reports unreadable or invalid logs while keeping readable logs available.
+
 - Cross-platform release publishing is defined in `.github\workflows\release.yml`.
-- Push a version tag such as `v0.1.7` to trigger the GitHub Actions release pipeline.
+- Push a version tag such as `v0.1.8` to trigger the GitHub Actions release pipeline.
 - Published assets cover:
   - Windows: NSIS installer and MSI package
   - macOS: Apple Silicon and Intel app / DMG bundles

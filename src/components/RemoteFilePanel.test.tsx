@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { appClient } from '../api/client'
 import { getTranslations } from '../lib/i18n'
 import type { RemotePathListing } from '../lib/types'
@@ -71,17 +71,27 @@ describe('RemoteFilePanel', () => {
 
   it.each(['/home/demo/logs/app.log', 'logs/app.log'])('opens file path %s at its parent, selects it and scrolls it into view', async input => {
     const scroll = vi.fn()
-    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: scroll })
+    const originalScrollIntoView = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollIntoView')
+    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+      configurable: true,
+      value(this: HTMLElement, options: ScrollIntoViewOptions) { scroll(this, options) },
+    })
+    onTestFinished(() => {
+      if (originalScrollIntoView) {
+        Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', originalScrollIntoView)
+      } else {
+        Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView')
+      }
+    })
     render(<RemoteFilePanel {...props} />)
     await screen.findByRole('button', { name: 'logs' })
-    scroll.mockClear()
     fireEvent.change(screen.getByRole('textbox', { name: 'Remote path' }), { target: { value: input } })
     fireEvent.click(screen.getByRole('button', { name: 'Open' }))
     const file = await screen.findByRole('button', { name: 'app.log' })
     expect(file).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('textbox', { name: 'Remote path' })).toHaveValue('/home/demo/logs')
     expect(appClient.openRemotePath).toHaveBeenCalledWith('host-1', '/home/demo/logs/app.log', { browserId: 'session-1', showHidden: false })
-    expect(scroll).toHaveBeenCalledWith({ block: 'nearest' })
+    await waitFor(() => expect(scroll).toHaveBeenCalledWith(file, { block: 'nearest' }))
   })
 
   it('resets the tree at the canonical directory on Open and uses it for parent navigation', async () => {

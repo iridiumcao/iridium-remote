@@ -160,8 +160,10 @@ Iridium Remote 面向日常遠端維運與開發流程，重點提供：
 
 ## 發佈
 
+`v0.1.8` 允許 SFTP 傳輸停頓更長時間。下載失敗時會保留原有的目的檔案。日誌工作區會列出無法讀取或無效的日誌檔案，其餘日誌仍可檢視。
+
 - 跨平台發佈流程定義於 `.github\workflows\release.yml`。
-- 推送像 `v0.1.7` 這樣的版本標籤會觸發 GitHub Actions 發佈流程。
+- 推送像 `v0.1.8` 這樣的版本標籤會觸發 GitHub Actions 發佈流程。
 - 發佈產物包括：
   - Windows：NSIS 安裝程式與 MSI 套件
   - macOS：Apple Silicon 與 Intel 的 app / DMG 建置產物

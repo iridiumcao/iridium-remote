@@ -343,34 +343,6 @@ describe('appClient.saveExportConnections', () => {
     fetchMock.mockResolvedValueOnce({
       ok: true,
       json: async () => ({
-        tag_name: 'v0.1.7',
-        html_url: 'https://github.com/iridiumcao/iridium-remote/releases/tag/v0.1.7',
-      }),
-    })
-
-    const { appClient } = await import('./client')
-    const result = await appClient.checkForUpdates()
-
-    expect(fetchMock).toHaveBeenCalledWith(
-      'https://api.github.com/repos/iridiumcao/iridium-remote/releases/latest',
-      {
-        headers: {
-          Accept: 'application/vnd.github+json',
-        },
-      },
-    )
-    expect(result).toEqual({
-      currentVersion: '0.1.7',
-      latestVersion: '0.1.7',
-      updateAvailable: false,
-      downloadUrl: 'https://github.com/iridiumcao/iridium-remote/releases/tag/v0.1.7',
-    })
-  })
-
-  it('reports when a newer GitHub release is available', async () => {
-    fetchMock.mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({
         tag_name: 'v0.1.8',
         html_url: 'https://github.com/iridiumcao/iridium-remote/releases/tag/v0.1.8',
       }),
@@ -388,20 +360,48 @@ describe('appClient.saveExportConnections', () => {
       },
     )
     expect(result).toEqual({
-      currentVersion: '0.1.7',
+      currentVersion: '0.1.8',
       latestVersion: '0.1.8',
-      updateAvailable: true,
+      updateAvailable: false,
       downloadUrl: 'https://github.com/iridiumcao/iridium-remote/releases/tag/v0.1.8',
+    })
+  })
+
+  it('reports when a newer GitHub release is available', async () => {
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        tag_name: 'v0.1.9',
+        html_url: 'https://github.com/iridiumcao/iridium-remote/releases/tag/v0.1.9',
+      }),
+    })
+
+    const { appClient } = await import('./client')
+    const result = await appClient.checkForUpdates()
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://api.github.com/repos/iridiumcao/iridium-remote/releases/latest',
+      {
+        headers: {
+          Accept: 'application/vnd.github+json',
+        },
+      },
+    )
+    expect(result).toEqual({
+      currentVersion: '0.1.8',
+      latestVersion: '0.1.9',
+      updateAvailable: true,
+      downloadUrl: 'https://github.com/iridiumcao/iridium-remote/releases/tag/v0.1.9',
     })
   })
 
   it('uses the Tauri backend update command inside the desktop runtime', async () => {
     ;(window as typeof window & { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {}
     invokeMock.mockResolvedValueOnce({
-      currentVersion: '0.1.7',
-      latestVersion: '0.1.8',
+      currentVersion: '0.1.8',
+      latestVersion: '0.1.9',
       updateAvailable: true,
-      downloadUrl: 'https://github.com/iridiumcao/iridium-remote/releases/tag/v0.1.8',
+      downloadUrl: 'https://github.com/iridiumcao/iridium-remote/releases/tag/v0.1.9',
     })
 
     const { appClient } = await import('./client')
@@ -410,10 +410,10 @@ describe('appClient.saveExportConnections', () => {
     expect(invokeMock).toHaveBeenCalledWith('check_for_updates')
     expect(fetchMock).not.toHaveBeenCalled()
     expect(result).toEqual({
-      currentVersion: '0.1.7',
-      latestVersion: '0.1.8',
+      currentVersion: '0.1.8',
+      latestVersion: '0.1.9',
       updateAvailable: true,
-      downloadUrl: 'https://github.com/iridiumcao/iridium-remote/releases/tag/v0.1.8',
+      downloadUrl: 'https://github.com/iridiumcao/iridium-remote/releases/tag/v0.1.9',
     })
   })
 
@@ -430,7 +430,7 @@ describe('appClient.saveExportConnections', () => {
     const result = await appClient.checkForUpdates()
 
     expect(result).toEqual({
-      currentVersion: '0.1.7',
+      currentVersion: '0.1.8',
       latestVersion: '0.1.1',
       updateAvailable: false,
       downloadUrl: 'https://github.com/iridiumcao/iridium-remote/releases/tag/v0.1.1',

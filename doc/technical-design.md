@@ -207,7 +207,7 @@ Open and search-result navigation call `open_remote_path`, which canonicalizes a
 
 `transfer/search.rs` implements read-only SFTP search over a separate connection, preserving browser responsiveness. It uses literal case-insensitive substring matching, reports line numbers/previews for UTF-8 text, skips binary/oversized/unreadable files, and never follows symbolic links. Time, entry/depth/directory, result and byte budgets bound traversal. Partial results and skipped counts are returned explicitly (see the command contracts for exact limits). In-memory SFTP protocol tests cover recursive scope, hidden entries, literal content, permission failures, links and scan limits without a real host.
 
-The transport uses `russh 0.64.1` with `ring`, `flate2`, and RSA support, together
+The transport uses `russh 0.65.4` with `ring`, `flate2`, and RSA support, together
 with `russh-config 0.58` and `russh-sftp 3.0.1`. Host trust remains based on pinned
 public keys in `known_hosts`. The new public-key-or-certificate callback verifies
 plain keys as before and explicitly rejects certificates under strict checking;
@@ -263,7 +263,7 @@ The desktop runtime uses `tauri-plugin-log`.
 ## Release automation
 
 - Cross-platform releases are published by GitHub Actions through `.github\workflows\release.yml`.
-- The workflow is driven by version tags such as `v0.1.7`, and it verifies that the Git tag, `package.json`, `src-tauri\tauri.conf.json`, and `src-tauri\Cargo.toml` all use the same app version before publishing.
+- The workflow is driven by version tags such as `v0.1.8`, and it verifies that the Git tag, `package.json`, `src-tauri\tauri.conf.json`, and `src-tauri\Cargo.toml` all use the same app version before publishing.
 - An Ubuntu release job publishes `.deb` and `.AppImage` bundles.
 - Windows release jobs publish the standard Tauri Windows bundles, and macOS release jobs publish separate Apple Silicon and Intel artifacts.
 
