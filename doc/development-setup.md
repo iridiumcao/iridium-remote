@@ -372,6 +372,7 @@ sudo apt install -y \
   libssl-dev \
   libayatana-appindicator3-dev \
   librsvg2-dev \
+  libglib2.0-dev \
   libwebkit2gtk-4.1-dev \
   openssh-client \
   gnome-keyring \
@@ -384,6 +385,18 @@ What these are for:
 - `build-essential`: compiler and linker toolchain
 - `openssh-client`: required by the app runtime
 - `gnome-keyring` / `seahorse`: useful for testing the app's saved-password flow on Ubuntu
+
+Verify that `pkg-config` can find the native libraries before running Cargo or
+building a desktop bundle.
+
+```sh
+pkg-config --modversion glib-2.0 gobject-2.0 gio-2.0 gtk+-3.0 webkit2gtk-4.1
+```
+
+If `glib-sys`, `gobject-sys`, or `gio-sys` reports a missing `.pc` file, install
+`libglib2.0-dev`. On Ubuntu 26.04, it pulls in the GLib, GObject, and GIO
+development files through `libgio-2.0-dev`. The system `pkg-config` searches the
+standard Ubuntu package directories with `PKG_CONFIG_PATH` unset.
 
 ### 3. Install Node.js LTS
 
@@ -656,7 +669,9 @@ so their major and minor versions match.
 
 - **Windows:** verify Visual C++ Build Tools and WebView2 Runtime are installed
 - **macOS:** verify `xcode-select -p` succeeds
-- **Ubuntu:** verify `libwebkit2gtk-4.1-dev` is installed and your desktop keyring session is available
+- **Ubuntu:** run the native library check in the
+  [Ubuntu system package setup](#2-install-system-packages-required-by-tauri-and-this-repository)
+  and verify your desktop keyring session is available
 
 ## Related project docs
 
